@@ -1,0 +1,27 @@
+name: Build Garuda Force
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Siapkan Forge MDK dan source
+        run: |
+          curl -fLo mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.3.0/forge-1.20.1-47.3.0-mdk.zip
+          unzip -q mdk.zip -d mdk
+          sed -i "s/^mod_id=.*/mod_id=garuda_force/" mdk/gradle.properties
+          rm -rf mdk/src
+          unzip -q garuda_force.zip 'src/*' -d mdk
+      - name: Build
+        working-directory: mdk
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: garuda-force
+          path: mdk/build/libs/*.jar
